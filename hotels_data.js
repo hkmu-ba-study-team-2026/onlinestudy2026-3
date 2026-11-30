@@ -8992,7 +8992,7 @@ const hotelsData = [
  */
 function getHotelI18n(hotel, field, lang) {
     if (!hotel) return "";
-    const currentLang = lang || (window.i18n ? window.i18n.currentLang : localStorage.getItem("tripstay_lang")) || "zh-TW";
+    const currentLang = lang || (window.i18n ? window.i18n.currentLang : localStorage.getItem("tripstay_lang")) || "zh-CN";
     if (hotel.i18n && hotel.i18n[currentLang] && hotel.i18n[currentLang][field] !== undefined) {
         return hotel.i18n[currentLang][field];
     }
@@ -9004,7 +9004,7 @@ function getHotelI18n(hotel, field, lang) {
 
 function getRoomI18n(room, field, lang) {
     if (!room) return "";
-    const currentLang = lang || (window.i18n ? window.i18n.currentLang : localStorage.getItem("tripstay_lang")) || "zh-TW";
+    const currentLang = lang || (window.i18n ? window.i18n.currentLang : localStorage.getItem("tripstay_lang")) || "zh-CN";
     if (room.i18n && room.i18n[currentLang] && room.i18n[currentLang][field] !== undefined) {
         return room.i18n[currentLang][field];
     }

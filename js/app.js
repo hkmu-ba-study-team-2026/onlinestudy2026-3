@@ -5,7 +5,7 @@ const urlParams = new URLSearchParams(window.location.search);
 // -----------------------------------------------------------------------------
 // 1. 語言同步邏輯 (優先從 URL 參數獲取，其次讀取 localStorage，預設繁體中文 'zh-TW')
 // -----------------------------------------------------------------------------
-const initialLang = urlParams.get('lang') || localStorage.getItem('tripstay_lang') || 'zh-TW';
+const initialLang = urlParams.get('lang') || localStorage.getItem('tripstay_lang') || 'zh-CN';
 if (window.i18n && typeof window.i18n.setLanguage === 'function') {
   window.i18n.setLanguage(initialLang);
 }
@@ -50,7 +50,7 @@ function t(key, fallback = "") {
 }
 
 function getCurLang() {
-  return (window.i18n ? window.i18n.currentLang : localStorage.getItem("tripstay_lang")) || "zh-TW";
+  return (window.i18n ? window.i18n.currentLang : localStorage.getItem("tripstay_lang")) || "zh-CN";
 }
 
 function getOrGenerate32PID() {

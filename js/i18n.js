@@ -530,11 +530,11 @@ const I18N_RESOURCES = {
 
 class I18nManager {
     constructor() {
-        this.currentLang = localStorage.getItem("tripstay_lang") || "en";
+        this.currentLang = localStorage.getItem("tripstay_lang") || "zh-CN";
     }
 
     t(key) {
-        const dict = I18N_RESOURCES[this.currentLang] || I18N_RESOURCES["en"];
+        const dict = I18N_RESOURCES[this.currentLang] || I18N_RESOURCES["zh-CN"];
         return dict[key] || key;
     }
 
