@@ -67,12 +67,15 @@ Requirements:
 1. Select 1 hotel that best aligns with the user's booking focus (budget/value/quality), desired region, and requested facilities.
 2. The recommendedHotelId must strictly match the integer 'id' of the chosen hotel.
 3. Provide the hotel name in Traditional Chinese (zh-TW), Simplified Chinese (zh-CN), and English (en).
-4. Provide the tailored recommendation nudge text in three languages:
+4. Start the sentence based on the languages:
+   - zh_tw: "TripStay 為您精選該家酒店，供您參考:".
+   - zh_cn: "TripStay 为您精选该家酒店，供您参考:".
+   - en: "TripStay has selected this hotel for you to consider:".
+5. Provide the tailored recommendation nudge text in three languages:
    - recommendation_zh_tw: Traditional Chinese, natural and persuasive, under 35 words.
    - recommendation_zh_cn: Simplified Chinese, natural and persuasive, under 35 words.
    - recommendation_en: English, fluent and engaging, under 25 words.
-5. Naturally highlight the sustainable / eco-friendly advantages of the chosen hotel without explicitly mentioning that it was deduced from preferences.
-6. Output ONLY a raw JSON object matching the schema. Do NOT include any conversational preamble or markdown backticks outside.
+5. Output ONLY a raw JSON object matching the schema. Do NOT include any conversational preamble or markdown backticks outside.
 `;
 
     const timeoutPromise = new Promise((_, reject) =>
