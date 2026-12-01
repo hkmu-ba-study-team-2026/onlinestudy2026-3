@@ -969,7 +969,8 @@
         localStorage.setItem("user_preferences", JSON.stringify(surveyResponses));
 
         // 寫入 Firebase 問卷數據節點 (包含完整的兩文三語物件、entryAt 與 submittedAt)
-        const firebaseData = {
+        // 寫入 Firebase 問卷數據節點 (過濾 undefined 確保 100% 寫入成功)
+        const rawFirebaseData = {
             participantID: currentParticipantID,
             groupingNumber: currentGroupNumber,
             conditionModulo: conditionModulo,
@@ -982,13 +983,15 @@
             submittedAt: surveySubmitTime,
             responses: surveyResponses
         };
+        const safeFirebaseData = JSON.parse(JSON.stringify(rawFirebaseData));
 
         try {
             if (typeof db !== 'undefined') {
-                await db.ref('survey_responses/' + currentParticipantID).set(firebaseData);
+                await db.ref('survey_responses/' + currentParticipantID).set(safeFirebaseData);
             }
         } catch (dbError) {
-            console.error('保存至 Firebase 失敗:', dbError);
+            console.error('保存至 Firebase 失败:', dbError);
+            alert('數據庫保存異常，請截圖聯繫研究人員：' + dbError.message);
         }
 
         // 跳轉並帶上實驗組態與當前語言參數
