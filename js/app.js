@@ -1,9 +1,9 @@
-// TripStay 平台交互與預訂核心邏輯 app.js (全量兩文三語深度支援 + Filter 追蹤完整版)
+// TripStay 平台交互與預訂核心邏輯 app.js (全量兩文三語深度支援 + Filter 追蹤 + 推薦視窗行為時間記錄版)
 const RETURN_SURVEY_URL = "index.html";
 const urlParams = new URLSearchParams(window.location.search);
 
 // -----------------------------------------------------------------------------
-// 1. 語言同步邏輯 (優先從 URL 參數獲取，其次讀取 localStorage，預設繁體中文 'zh-TW')
+// 1. 語言同步邏輯 (優先從 URL 參數獲取，其次讀取 localStorage，預設簡體中文 'zh-CN')
 // -----------------------------------------------------------------------------
 const initialLang = urlParams.get('lang') || localStorage.getItem('tripstay_lang') || 'zh-CN';
 if (window.i18n && typeof window.i18n.setLanguage === 'function') {
@@ -37,6 +37,11 @@ let selectedHotel = null;
 let selectedRoom = null;
 let countdownTimer = null;
 
+// 記錄推薦視窗互動時間點 (ISO String)
+let centralModalDismissedAt = localStorage.getItem('central_modal_dismissed_at') || null;
+let floatingPopupClosedAt = localStorage.getItem('floating_popup_closed_at') || null;
+const bookingPageEntryAt = new Date().toISOString();
+
 // -----------------------------------------------------------------------------
 // 3. 通用輔助函式：翻譯、多語言 Nudge 讀取與 32 位 Participant ID 管理
 // -----------------------------------------------------------------------------
@@ -57,7 +62,7 @@ function getNudgeTextByLang(curLang) {
     const raw = localStorage.getItem("ai_nudge_text_multilingual");
     if (raw) {
       const parsed = JSON.parse(raw);
-      return parsed[curLang] || parsed["zh-TW"] || parsed["zh-CN"] || parsed["en"] || "";
+      return parsed[curLang] || parsed["zh-CN"] || parsed["zh-TW"] || parsed["en"] || "";
     }
   } catch (e) {}
   return localStorage.getItem("ai_nudge_text") || "";
@@ -197,6 +202,7 @@ function setupConditionUI() {
   const curLang = getCurLang();
 
   if (AUTONOMY_MODE === "low") {
+    // Low Autonomy：顯示中央全頁遮罩，15秒倒數後顯示右上角叉號
     if (skipBtn) skipBtn.style.display = "none";
     if (countdownText) countdownText.style.display = "block";
 
@@ -225,31 +231,16 @@ function setupConditionUI() {
       } else {
         clearInterval(countdownTimer);
         if (countdownText) countdownText.style.display = "none";
-        if (topCloseBtn) topCloseBtn.style.display = "block";
+        if (topCloseBtn) topCloseBtn.style.display = "flex";
       }
     }, 1000);
 
   } else {
+    // High Autonomy：不再顯示中央全頁遮罩，僅保留右下角懸浮推薦卡片與右上角關閉叉號
     if (countdownTimer) clearInterval(countdownTimer);
-    if (countdownText) countdownText.style.display = "none";
+    const entryModal = document.getElementById("entryRecommendModal");
+    if (entryModal) entryModal.classList.remove("active");
 
-    if (skipBtn) {
-      skipBtn.style.display = "block";
-      skipBtn.disabled = false;
-      const totalCount = typeof hotelsData !== 'undefined' ? hotelsData.length : 80;
-      if (curLang === 'en') {
-        skipBtn.innerText = `Skip recommendation, browse all ${totalCount} hotels`;
-      } else if (curLang === 'zh-CN') {
-        skipBtn.innerText = `略过推荐，浏览全部 ${totalCount} 间酒店`;
-      } else {
-        skipBtn.innerText = `略過推薦，瀏覽全部 ${totalCount} 間酒店`;
-      }
-    }
-
-    if (topCloseBtn) {
-      topCloseBtn.className = "recommend-top-close-btn autonomy-high";
-      topCloseBtn.style.display = "flex";
-    }
     if (floatingCloseBtn) {
       floatingCloseBtn.className = "floating-popup-close autonomy-high";
       floatingCloseBtn.style.display = "flex";
@@ -498,23 +489,52 @@ function renderHotelList(hotels) {
   }).join('');
 }
 
+// -----------------------------------------------------------------------------
+// 推薦彈窗與浮動視窗操作（含時間戳記記錄）
+// -----------------------------------------------------------------------------
 function acceptRecommendation(hotelId) {
   const targetId = hotelId || RECOMMENDED_HOTEL_ID;
   if (countdownTimer) clearInterval(countdownTimer);
-  dismissRecommendation();
-  closeFloatingPopup();
+  const modal = document.getElementById("entryRecommendModal");
+  if (modal) modal.classList.remove("active");
+  const popup = document.getElementById("floatingRecommendPopup");
+  if (popup) popup.classList.remove("active");
   openRoomModal(targetId);
 }
 
+// 記錄用戶按下中央推薦彈窗關閉 / 略過按鈕的時間（主要用於 Low Autonomy 組別）
 function dismissRecommendation() {
   if (countdownTimer) clearInterval(countdownTimer);
   const modal = document.getElementById("entryRecommendModal");
   if (modal) modal.classList.remove("active");
+
+  if (!centralModalDismissedAt) {
+    centralModalDismissedAt = new Date().toISOString();
+    localStorage.setItem('central_modal_dismissed_at', centralModalDismissedAt);
+    syncRecommendationDismissTime({ centralModalDismissedAt });
+  }
 }
 
+// 記錄用戶按下右下角推薦訊息右上角叉號的時間（主要用於 High Autonomy 組別）
 function closeFloatingPopup() {
   const popup = document.getElementById("floatingRecommendPopup");
   if (popup) popup.classList.remove("active");
+
+  if (!floatingPopupClosedAt) {
+    floatingPopupClosedAt = new Date().toISOString();
+    localStorage.setItem('floating_popup_closed_at', floatingPopupClosedAt);
+    syncRecommendationDismissTime({ floatingPopupClosedAt });
+  }
+}
+
+// 即時同步推薦視窗關閉時間至 Firebase（防止受試者中途離開遺失數據）
+function syncRecommendationDismissTime(payload) {
+  try {
+    if (typeof firebase !== 'undefined' && firebase.database && currentPID) {
+      firebase.database().ref('participants/' + currentPID + '/recommendationInteractions').update(payload)
+          .catch(err => console.log("Firebase sync skipped:", err));
+    }
+  } catch (e) {}
 }
 
 // -----------------------------------------------------------------------------
@@ -799,6 +819,9 @@ function confirmBooking() {
         totalPaid: totalPaidStr,
         selectedLanguage: curLang,
         filterInteractions: filterClickTracker,
+        bookingPageEntryAt: bookingPageEntryAt,
+        centralModalDismissedAt: centralModalDismissedAt || "",
+        floatingPopupClosedAt: floatingPopupClosedAt || "",
         createdAt: new Date().toISOString()
       }).catch(err => console.log("Firebase sync skipped:", err));
     }
@@ -1051,7 +1074,7 @@ function initFilterTrackingListeners() {
 }
 
 // -----------------------------------------------------------------------------
-// 14. 頁面初始化 (已補齊啟動 initFilterTrackingListeners)
+// 14. 頁面初始化 (按 Autonomy 分流展示視窗)
 // -----------------------------------------------------------------------------
 window.addEventListener("DOMContentLoaded", () => {
   if (window.i18n && typeof window.i18n.applyTranslations === "function") {
@@ -1061,13 +1084,20 @@ window.addEventListener("DOMContentLoaded", () => {
   updateFilterCounts();
   renderHotelList(currentHotels);
   setupConditionUI();
-  initFilterTrackingListeners(); // ✅ 啟動 Filter 點擊監聽器
+  initFilterTrackingListeners();
 
   setTimeout(() => {
     const entryModal = document.getElementById("entryRecommendModal");
-    if (entryModal) entryModal.classList.add("active");
-
     const floatPopup = document.getElementById("floatingRecommendPopup");
-    if (floatPopup) floatPopup.classList.add("active");
+
+    if (AUTONOMY_MODE === "low") {
+      // Low Autonomy：顯示全頁中央彈窗，並同時備好右下角浮動視窗
+      if (entryModal) entryModal.classList.add("active");
+      if (floatPopup) floatPopup.classList.add("active");
+    } else {
+      // High Autonomy：不顯示中央遮罩，僅展示右下角推薦視窗
+      if (entryModal) entryModal.classList.remove("active");
+      if (floatPopup) floatPopup.classList.add("active");
+    }
   }, 400);
 });

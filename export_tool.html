@@ -356,7 +356,6 @@
                     "System_Recommended_Hotel_Name_ZH_TW": "",
                     "System_Recommended_Hotel_Name_ZH_CN": "",
                     "System_Recommended_Hotel_Name_EN": "",
-                    "System_Recommended_Hotel_Has_Eco": "",
                     "AI_Nudge_Text_ZH_TW": "",
                     "AI_Nudge_Text_ZH_CN": "",
                     "AI_Nudge_Text_EN": "",
@@ -371,7 +370,10 @@
                     "Selected_Room_Breakfast": "",
                     "Total_Paid_Amount": "",
                     "Is_Recommended_Hotel_Chosen": "No",
+                    "Booking_Page_Entry_At": "",
                     "Booking_Confirmed_At": "",
+                    "Central_Modal_Dismissed_At": "",
+                    "Floating_Popup_Closed_At": "",
                     "Filter_Total_Clicks": 0,
                     "Filter_Unique_Used_Count": 0,
                     "Filter_Price_Slider": "No",
@@ -461,7 +463,6 @@
                     const recId = s.recommendedHotelId;
                     row["System_Recommended_Hotel_ID"] = recId || "";
                     const hotelDetails = getHotelDetailsById(recId);
-                    row["System_Recommended_Hotel_Has_Eco"] = hotelDetails.hasEco;
 
                     if (s.recommendedHotelName && typeof s.recommendedHotelName === "object") {
                         row["System_Recommended_Hotel_Name_ZH_TW"] = s.recommendedHotelName["zh-TW"] || hotelDetails.name_zh_tw;
