@@ -214,6 +214,7 @@ function setupConditionUI() {
     }
     if (floatingCloseBtn) {
       floatingCloseBtn.className = "floating-popup-close autonomy-low";
+      floatingCloseBtn.style.display = "none";
     }
 
     let timeLeft = 15;
