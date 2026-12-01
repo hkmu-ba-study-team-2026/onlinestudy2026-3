@@ -71,7 +71,7 @@ Requirements:
    - zh_tw: "TripStay 為您精選該家酒店，供您參考:".
    - zh_cn: "TripStay 为您精选该家酒店，供您参考:".
    - en: "TripStay has selected this hotel for you to consider:".
-5. Provide the tailored recommendation nudge text in three languages:
+5. Provide the tailored recommendation nudge text, based on the provided user preferences, in three languages:
    - recommendation_zh_tw: Traditional Chinese, natural and persuasive, under 35 words.
    - recommendation_zh_cn: Simplified Chinese, natural and persuasive, under 35 words.
    - recommendation_en: English, natural and persuasive, under 25 words.
