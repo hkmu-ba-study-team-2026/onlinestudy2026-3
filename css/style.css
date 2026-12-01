@@ -891,6 +891,26 @@ header {
   margin-top: -0.2rem;
 }
 
+/* 1. 右下角懸浮推薦卡片：高於一般頁面與原有右下角按鍵，但低於房型/結帳彈窗 */
+#floatingRecommendPopup.floating-recommend-popup {
+  position: fixed;
+  right: 24px;
+  bottom: 100px;
+  z-index: 9000;
+}
+
+/* 2. 中央推薦彈窗 */
+#entryRecommendModal.modal-overlay {
+  z-index: 9500;
+}
+
+/* 3. 按下酒店後的房型視窗、結帳視窗與完成視窗：最高層級 */
+#roomModal.modal-overlay,
+#checkoutModal.modal-overlay,
+#successModal.modal-overlay {
+  z-index: 10000;
+}
+
 .floating-recommend-popup {
   position: fixed;
   bottom: 195px;

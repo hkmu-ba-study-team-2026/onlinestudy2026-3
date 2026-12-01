@@ -199,12 +199,12 @@ function setupConditionUI() {
   const topCloseBtn = document.getElementById("btnRecommendTopClose");
   const countdownText = document.getElementById("recommendCountdownText");
   const floatingCloseBtn = document.getElementById("btnFloatingClose");
+  const closeHintEl = document.getElementById("modalCloseHintText");
   const curLang = getCurLang();
 
-  const closeHintEl = document.getElementById("modalCloseHintText");
-
   if (AUTONOMY_MODE === "low") {
-    // Low Autonomy：顯示中央全頁遮罩，15秒倒數後顯示右上角叉號
+    // Low Autonomy：不顯示「按键取消」提示
+    if (closeHintEl) closeHintEl.style.display = "none";
     if (skipBtn) skipBtn.style.display = "none";
     if (countdownText) countdownText.style.display = "block";
 
@@ -233,12 +233,13 @@ function setupConditionUI() {
       } else {
         clearInterval(countdownTimer);
         if (countdownText) countdownText.style.display = "none";
+        if (closeHintEl) closeHintEl.style.display = "none";
         if (topCloseBtn) topCloseBtn.style.display = "flex";
       }
     }, 1000);
 
   } else {
-    // ================= HIGH AUTONOMY =================
+    // High Autonomy：顯示「按键取消」提示與右上角關閉按鈕
     if (countdownTimer) clearInterval(countdownTimer);
     if (countdownText) countdownText.style.display = "none";
 
@@ -518,10 +519,10 @@ function renderHotelList(hotels) {
 function acceptRecommendation(hotelId) {
   const targetId = hotelId || RECOMMENDED_HOTEL_ID;
   if (countdownTimer) clearInterval(countdownTimer);
+
   const modal = document.getElementById("entryRecommendModal");
   if (modal) modal.classList.remove("active");
-  const popup = document.getElementById("floatingRecommendPopup");
-  if (popup) popup.classList.remove("active");
+
   openRoomModal(targetId);
 }
 
@@ -546,6 +547,7 @@ function closeFloatingPopup() {
   if (!floatingPopupClosedAt) {
     floatingPopupClosedAt = new Date().toISOString();
     localStorage.setItem('floating_popup_closed_at', floatingPopupClosedAt);
+    console.log(`floating_popup_closed_at: ${floatingPopupClosedAt}`)
     syncRecommendationDismissTime({ floatingPopupClosedAt });
   }
 }

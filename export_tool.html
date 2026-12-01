@@ -415,6 +415,14 @@
                 if (masterDataMap[pid]) {
                     masterDataMap[pid]["Registration_Time"] = data.createdAt || "";
                 }
+                if (data.recommendationInteractions) {
+                    if (data.recommendationInteractions.centralModalDismissedAt) {
+                        masterDataMap[pid]["Central_Modal_Dismissed_At"] = data.recommendationInteractions.centralModalDismissedAt;
+                    }
+                    if (data.recommendationInteractions.floatingPopupClosedAt) {
+                        masterDataMap[pid]["Floating_Popup_Closed_At"] = data.recommendationInteractions.floatingPopupClosedAt;
+                    }
+                }
             });
 
             // 填充 2: survey_responses 節點
@@ -501,6 +509,10 @@
                     row["Selected_Room_Breakfast"] = b.breakfast || "";
                     row["Total_Paid_Amount"] = b.totalPaid || "";
                     row["Booking_Confirmed_At"] = b.createdAt || "";
+
+                    row["Booking_Page_Entry_At"] = b.bookingPageEntryAt || "";
+                    row["Central_Modal_Dismissed_At"] = b.centralModalDismissedAt || "";
+                    row["Floating_Popup_Closed_At"] = b.floatingPopupClosedAt || "";
 
                     if (b.selectedLanguage) {
                         row["Participant_Language"] = b.selectedLanguage;
