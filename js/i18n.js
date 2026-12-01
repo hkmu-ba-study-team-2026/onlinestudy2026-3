@@ -3,6 +3,7 @@
  */
 const I18N_RESOURCES = {
     "zh-TW": {
+        modal_close_hint: "按鍵取消",
         // 導航與通用
         nav_currency: "HKD (港幣 HK$)",
         nav_user: "個人中心",
@@ -178,6 +179,7 @@ const I18N_RESOURCES = {
     },
 
     "zh-CN": {
+        modal_close_hint: "按键取消",
         // 导航与通用
         nav_currency: "HKD (港币 HK$)",
         nav_user: "个人中心",
@@ -353,6 +355,7 @@ const I18N_RESOURCES = {
     },
 
     "en": {
+        modal_close_hint: "Cancel by Button",
         // Nav & General
         nav_currency: "HKD (Hong Kong Dollar HK$)",
         nav_user: "User Profile",

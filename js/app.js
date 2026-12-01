@@ -201,6 +201,8 @@ function setupConditionUI() {
   const floatingCloseBtn = document.getElementById("btnFloatingClose");
   const curLang = getCurLang();
 
+  const closeHintEl = document.getElementById("modalCloseHintText");
+
   if (AUTONOMY_MODE === "low") {
     // Low Autonomy：顯示中央全頁遮罩，15秒倒數後顯示右上角叉號
     if (skipBtn) skipBtn.style.display = "none";
@@ -236,11 +238,32 @@ function setupConditionUI() {
     }, 1000);
 
   } else {
-    // High Autonomy：不再顯示中央全頁遮罩，僅保留右下角懸浮推薦卡片與右上角關閉叉號
+    // ================= HIGH AUTONOMY =================
     if (countdownTimer) clearInterval(countdownTimer);
-    const entryModal = document.getElementById("entryRecommendModal");
-    if (entryModal) entryModal.classList.remove("active");
+    if (countdownText) countdownText.style.display = "none";
 
+    if (skipBtn) {
+      skipBtn.style.display = "block";
+      skipBtn.disabled = false;
+      const totalCount = typeof hotelsData !== 'undefined' ? hotelsData.length : 80;
+      if (curLang === 'en') {
+        skipBtn.innerText = `Skip recommendation, browse all ${totalCount} hotels`;
+      } else if (curLang === 'zh-CN') {
+        skipBtn.innerText = `略过推荐，浏览全部 ${totalCount} 间酒店`;
+      } else {
+        skipBtn.innerText = `略過推薦，瀏覽全部 ${totalCount} 間酒店`;
+      }
+    }
+
+    if (closeHintEl) {
+      closeHintEl.innerText = curLang === 'en' ? "Cancel by Button" : (curLang === 'zh-TW' ? "按鍵取消" : "按键取消");
+      closeHintEl.style.display = "inline-block";
+    }
+
+    if (topCloseBtn) {
+      topCloseBtn.className = "recommend-top-close-btn autonomy-high";
+      topCloseBtn.style.display = "flex";
+    }
     if (floatingCloseBtn) {
       floatingCloseBtn.className = "floating-popup-close autonomy-high";
       floatingCloseBtn.style.display = "flex";
@@ -1096,7 +1119,7 @@ window.addEventListener("DOMContentLoaded", () => {
       if (floatPopup) floatPopup.classList.add("active");
     } else {
       // High Autonomy：不顯示中央遮罩，僅展示右下角推薦視窗
-      if (entryModal) entryModal.classList.remove("active");
+      if (entryModal) entryModal.classList.add("active");
       if (floatPopup) floatPopup.classList.add("active");
     }
   }, 400);
