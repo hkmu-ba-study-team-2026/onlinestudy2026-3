@@ -106,7 +106,13 @@ function populateRecommendationData() {
 
   // 中央彈窗
   const titleEl = document.getElementById("modalRecHeaderTitle");
-  if (titleEl) titleEl.innerText = `${t('rec_modal_title_prefix', '為您精心甄選：')}${hotelName}`;
+  if (titleEl) titleEl.innerText = t('rec_modal_title', '為您推薦住宿');   // Dec 2026: shared heading in all conditions
+
+  // Autonomy-supportive wording (shown only in High Autonomy, see setupConditionUI)
+  const autoLine1 = document.getElementById("modalAutonomyLine1");
+  const autoLine2 = document.getElementById("modalAutonomyLine2");
+  if (autoLine1) autoLine1.innerText = t('rec_autonomy_line1', '您的住宿，由您決定。');
+  if (autoLine2) autoLine2.innerText = t('rec_autonomy_line2', '是否選擇該酒店，完全由您決定。');
 
   const subEl = document.getElementById("modalRecHeaderSubtitle");
   if (subEl) subEl.innerText = `${t('rec_modal_subtitle_prefix', '坐落核心地段 • ')}${hotelDist}`;
@@ -204,9 +210,10 @@ function setupConditionUI() {
 
   if (AUTONOMY_MODE === "low") {
     // Low Autonomy：不顯示「按键取消」提示
+    document.querySelectorAll("#modalAutonomyLine1, #modalAutonomyLine2").forEach(el => el.style.display = "none");
     if (closeHintEl) closeHintEl.style.display = "none";
     if (skipBtn) skipBtn.style.display = "none";
-    if (countdownText) countdownText.style.display = "block";
+    if (countdownText) countdownText.style.display = "none";
 
     if (topCloseBtn) {
       topCloseBtn.className = "recommend-top-close-btn autonomy-low";
@@ -217,30 +224,14 @@ function setupConditionUI() {
       floatingCloseBtn.style.display = "none";
     }
 
-    let timeLeft = 15;
-    const updateCountdownMsg = (sec) => {
-      if (curLang === 'en') return `Viewing recommendation (${sec}s)`;
-      if (curLang === 'zh-CN') return `推荐浏览中 (${sec}s)`;
-      return `推薦瀏覽中 (${sec}s)`;
-    };
-
-    if (countdownText) countdownText.innerText = updateCountdownMsg(timeLeft);
-
+    // 15-second forced viewing removed (Dec 2026): the close (✕) button is available immediately.
     if (countdownTimer) clearInterval(countdownTimer);
-    countdownTimer = setInterval(() => {
-      timeLeft--;
-      if (timeLeft > 0) {
-        if (countdownText) countdownText.innerText = updateCountdownMsg(timeLeft);
-      } else {
-        clearInterval(countdownTimer);
-        if (countdownText) countdownText.style.display = "none";
-        if (closeHintEl) closeHintEl.style.display = "none";
-        if (topCloseBtn) topCloseBtn.style.display = "flex";
-      }
-    }, 1000);
+    if (countdownText) countdownText.style.display = "none";
+    if (topCloseBtn) topCloseBtn.style.display = "flex";
 
   } else {
     // High Autonomy：顯示「按键取消」提示與右上角關閉按鈕
+    document.querySelectorAll("#modalAutonomyLine1, #modalAutonomyLine2").forEach(el => el.style.display = "block");
     if (countdownTimer) clearInterval(countdownTimer);
     if (countdownText) countdownText.style.display = "none";
 
