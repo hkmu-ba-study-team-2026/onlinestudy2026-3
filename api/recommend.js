@@ -68,9 +68,9 @@ Requirements:
 2. The recommendedHotelId must strictly match the integer 'id' of the chosen hotel.
 3. Provide the hotel name in Traditional Chinese (zh-TW), Simplified Chinese (zh-CN), and English (en).
 4. Start the recommendation nudge text based on the languages:
-   - zh_tw: "TripStay 為您精選該家酒店：".
-   - zh_cn: "TripStay 为您精选该家酒店：".
-   - en: "TripStay has selected this hotel for you:".
+   - zh_tw: "TripStay 為您精選該家酒店： {recommendedHotelName_zh_tw}".
+   - zh_cn: "TripStay 为您精选该家酒店： {recommendedHotelName_zh_cn}".
+   - en: "TripStay has selected this hotel for you: {recommendedHotelName_en}".
 5. Provide the tailored recommendation nudge text, based on the provided user preferences, in three languages:
    - recommendation_zh_tw: Traditional Chinese, natural and persuasive, under 35 words.
    - recommendation_zh_cn: Simplified Chinese, natural and persuasive, under 35 words.
