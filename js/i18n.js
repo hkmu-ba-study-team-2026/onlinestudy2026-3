@@ -124,6 +124,9 @@ const I18N_RESOURCES = {
         // 推薦彈窗
         rec_crown_badge: "今日特別尊享主推",
         rec_modal_title_prefix: "為您精心甄選：",
+        rec_modal_title: "為您推薦住宿",
+        rec_autonomy_line1: "您的住宿，由您決定。",
+        rec_autonomy_line2: "是否選擇該酒店，完全由您決定。",
         rec_modal_subtitle_prefix: "坐落核心地段 • ",
         rec_btn_view: "立即查看該推薦酒店房型",
         rec_btn_skip: "略過推薦，瀏覽全部酒店",
@@ -300,6 +303,9 @@ const I18N_RESOURCES = {
         // 推荐弹窗
         rec_crown_badge: "今日特别尊享主推",
         rec_modal_title_prefix: "为您精心甄选：",
+        rec_modal_title: "为您推荐住宿",
+        rec_autonomy_line1: "您的住宿，由您决定。",
+        rec_autonomy_line2: "是否选择该酒店，完全由您决定。",
         rec_modal_subtitle_prefix: "坐落核心地段 • ",
         rec_btn_view: "立即查看该推荐酒店房型",
         rec_btn_skip: "略过推荐，浏览全部酒店",
@@ -476,6 +482,9 @@ const I18N_RESOURCES = {
         // Recommend Modal
         rec_crown_badge: "Featured Special Recommendation",
         rec_modal_title_prefix: "Tailored Selection for You: ",
+        rec_modal_title: "Recommended Accommodation for You",
+        rec_autonomy_line1: "Your stay, your decision.",
+        rec_autonomy_line2: "Whether to choose this hotel is entirely up to you.",
         rec_modal_subtitle_prefix: "Prime location • ",
         rec_btn_view: "Explore Recommended Rooms Now",
         rec_btn_skip: "Skip Recommendation, Browse All Hotels",
